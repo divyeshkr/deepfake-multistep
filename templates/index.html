@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deepfake Audio Detection System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .header-logo {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            background: white;
+            border-radius: 50%;
+            padding: 5px;
+            margin-bottom: 15px;
+            box-shadow: 0 0 20px rgba(255,255,255,0.1);
+        }
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .guide-text {
+            color: #94a3b8;
+            font-style: italic;
+            margin-top: 5px;
+        }
+        .footer-content {
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.875rem;
+            padding-bottom: 1rem;
+        }
+        .footer-content p {
+            margin: 5px 0;
+        }
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        @media (max-width: 768px) {
+            .upload-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <div class="container">
+        <header class="hero">
+            <img src="https://upload.wikimedia.org/wikipedia/en/thumb/4/4f/Netaji_Subhas_University_of_Technology.svg/220px-Netaji_Subhas_University_of_Technology.svg.png" alt="NSUT Logo" class="header-logo" referrerpolicy="no-referrer">
+            <h1>Deepfake Audio Detection System</h1>
+            <p class="subtitle">Two-Stage Deepfake Detection & Speaker Verification</p>
+            <p class="guide-text">Under the guidance of Dr. Sanya Anees</p>
+        </header>
+
+        <main>
+            <section class="upload-section glass-panel" id="upload-section">
+                <div class="upload-grid">
+                    <!-- Suspicious Audio -->
+                    <div class="upload-box">
+                        <h3 style="margin-bottom: 10px; color: #e2e8f0; font-size: 1.1rem;">1. Suspicious Audio</h3>
+                        <div class="upload-area" id="drop-zone-susp">
+                            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                            <p>Drag & Drop or Click</p>
+                            <span class="file-info">.wav, .mp3, .m4a, .opus (Max 10MB)</span>
+                            <input type="file" id="file-input-susp" accept=".wav,.mp3,.m4a,.opus" hidden>
+                        </div>
+                        <div class="selected-file hidden" id="selected-file-susp">
+                            <i class="fas fa-file-audio"></i>
+                            <span id="filename-susp" class="filename-text">filename.wav</span>
+                            <button id="remove-file-susp" class="icon-btn"><i class="fas fa-times"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Reference Audio -->
+                    <div class="upload-box">
+                        <h3 style="margin-bottom: 10px; color: #e2e8f0; font-size: 1.1rem;">2. Reference Audio</h3>
+                        <div class="upload-area" id="drop-zone-ref">
+                            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                            <p>Drag & Drop or Click</p>
+                            <span class="file-info">.wav, .mp3, .m4a, .opus (Max 10MB)</span>
+                            <input type="file" id="file-input-ref" accept=".wav,.mp3,.m4a,.opus" hidden>
+                        </div>
+                        <div class="selected-file hidden" id="selected-file-ref">
+                            <i class="fas fa-file-audio"></i>
+                            <span id="filename-ref" class="filename-text">filename.wav</span>
+                            <button id="remove-file-ref" class="icon-btn"><i class="fas fa-times"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="analyze-btn" class="primary-btn" disabled style="width: 100%; margin-top: 1rem;">
+                    <span>Analyze Audio</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+                
+                <div id="error-message" class="error-message hidden"></div>
+            </section>
+
+            <section class="loading-section hidden" id="loading-section">
+                <div class="loader">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+                <p>Extracting features & analyzing audio...</p>
+            </section>
+
+            <section class="results-section hidden" id="results-section">
+                <div class="glass-panel results-card">
+                    <h2 class="results-title">Analysis Results</h2>
+                    
+                    <!-- Stage 1: Deepfake -->
+                    <div class="stage-result">
+                        <h3 style="color: #94a3b8; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Stage 1: Authenticity</h3>
+                        <div class="verdict-container" id="verdict-container" style="margin-bottom: 15px;">
+                            <div class="verdict-badge" id="verdict-badge">
+                                <i class="fas fa-check-circle" id="verdict-icon"></i>
+                                <span id="verdict-text">REAL</span>
+                            </div>
+                        </div>
+
+                        <div class="metrics-grid" style="grid-template-columns: 1fr; margin-bottom: 25px;">
+                            <div class="metric-box">
+                                <div class="metric-header">
+                                    <span>Confidence Score</span>
+                                    <span id="confidence-value" class="metric-value">0%</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" id="confidence-bar"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr style="border-color: rgba(255,255,255,0.1); margin: 20px 0;">
+
+                    <!-- Stage 2: Speaker Verification -->
+                    <div class="stage-result">
+                        <h3 style="color: #94a3b8; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;">Stage 2: Speaker Identity</h3>
+                        
+                        <div id="speaker-skipped-container" class="hidden" style="background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px; text-align: center; color: #94a3b8;">
+                            <i class="fas fa-ban" style="font-size: 24px; margin-bottom: 10px; opacity: 0.5;"></i>
+                            <p>Speaker verification skipped due to synthetic voice detection.</p>
+                        </div>
+
+                        <div id="speaker-result-container">
+                            <div class="verdict-container" style="margin-bottom: 15px;">
+                                <div class="verdict-badge" id="speaker-badge">
+                                    <i class="fas fa-user-check" id="speaker-icon"></i>
+                                    <span id="speaker-text">MATCH</span>
+                                </div>
+                            </div>
+
+                            <div class="metrics-grid" style="grid-template-columns: 1fr;">
+                                <div class="metric-box">
+                                    <div class="metric-header">
+                                        <span>Cosine Similarity</span>
+                                        <span id="speaker-sim-value" class="metric-value">0.0000</span>
+                                    </div>
+                                    <div class="progress-bar-bg">
+                                        <div class="progress-bar-fill" id="speaker-sim-bar"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="reset-btn" class="secondary-btn" style="margin-top: 30px; width: 100%;">
+                        <i class="fas fa-redo"></i> Analyze Another File
+                    </button>
+                </div>
+            </section>
+        </main>
+        
+        <footer class="footer-content">
+            <p>Netaji Subhas University of Technology (NSUT)</p>
+            <p>Project Members: Aman Kumar Jha, Divyesh Kumar, Rohan Sethi, Vaibhav Singh</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
